@@ -1,0 +1,9 @@
+Post ID: 1
+Published At: 2026-06-13T13:42:26.528720
+Image URL: https://example.com/test_image.png
+Image Path: test_image.png
+
+Caption:
+This is a test caption
+
+#test #automation

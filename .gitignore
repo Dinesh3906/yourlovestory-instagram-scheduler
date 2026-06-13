@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js build output
+.next/
+out/
+
+# Database fallback
+posts.db
+posts.db-journal
+scheduler.db
+*.db
+
+# Local uploads and logs
+public/uploads/
+automation.log
+assets_details.txt
+test.png
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Python caches
+__pycache__/
+*.pyc

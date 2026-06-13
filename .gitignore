@@ -32,3 +32,13 @@ Thumbs.db
 # Python caches
 __pycache__/
 *.pyc
+
+.vercel
+
+# Vercel
+.vercel/
+
+# Local assets and generated content
+assets/
+generated_posts/
+copy_profile.py

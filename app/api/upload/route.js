@@ -26,9 +26,33 @@ export async function POST(request) {
       return NextResponse.json({ url: blob.url });
     } else {
       if (process.env.VERCEL === '1') {
-        throw new Error(
-          'Vercel Blob Storage is not connected. In production, local file uploads are not supported because the environment filesystem is read-only. Please go to your Vercel Project Dashboard, navigate to the \'Storage\' tab, and connect Vercel Blob to enable image uploads.'
-        );
+        console.log(`[Upload API] Vercel Blob not connected. Falling back to tmpfiles.org...`);
+        // Upload to tmpfiles.org dynamically
+        const bytes = await file.arrayBuffer();
+        const fileBlob = new Blob([bytes], { type: file.type || 'image/jpeg' });
+        
+        const uploadFormData = new FormData();
+        uploadFormData.append('file', fileBlob, filename);
+
+        const response = await fetch('https://tmpfiles.org/api/v1/upload', {
+          method: 'POST',
+          body: uploadFormData
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          throw new Error(`tmpfiles.org upload failed: ${errText}`);
+        }
+
+        const resData = await response.json();
+        if (resData.status === 'success') {
+          const viewUrl = resData.data.url;
+          const downloadUrl = viewUrl.replace('https://tmpfiles.org/', 'https://tmpfiles.org/dl/');
+          console.log(`[Upload API] Hosted temporarily on tmpfiles.org: ${downloadUrl}`);
+          return NextResponse.json({ url: downloadUrl });
+        } else {
+          throw new Error(`tmpfiles.org returned unsuccessful status: ${JSON.stringify(resData)}`);
+        }
       }
 
       console.log(`[Upload API] Saving locally: ${filename}...`);

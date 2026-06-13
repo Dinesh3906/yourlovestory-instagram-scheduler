@@ -140,7 +140,8 @@ export default function Dashboard() {
       });
 
       if (!uploadRes.ok) {
-        throw new Error('Failed to upload image file.');
+        const errData = await uploadRes.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to upload image file.');
       }
 
       const uploadData = await uploadRes.json();

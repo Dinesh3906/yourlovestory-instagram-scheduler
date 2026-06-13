@@ -25,6 +25,12 @@ export async function POST(request) {
       const blob = await put(filename, file, { access: 'public' });
       return NextResponse.json({ url: blob.url });
     } else {
+      if (process.env.VERCEL === '1') {
+        throw new Error(
+          'Vercel Blob Storage is not connected. In production, local file uploads are not supported because the environment filesystem is read-only. Please go to your Vercel Project Dashboard, navigate to the \'Storage\' tab, and connect Vercel Blob to enable image uploads.'
+        );
+      }
+
       console.log(`[Upload API] Saving locally: ${filename}...`);
       // Save locally to public/uploads
       const publicDir = path.join(process.cwd(), 'public');

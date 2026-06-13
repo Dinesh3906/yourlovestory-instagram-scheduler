@@ -11,7 +11,7 @@ A premium, cosmos-themed visual novel scheduling dashboard designed to manage, q
 ## ✨ Features
 
 - **Interactive Manual Uploads**: Drag and drop screenshot captures of your visual novel.
-- **Groq Vision Auto-Captioning**: Integrates `llama-3.2-11b-vision-preview` to inspect screenshots and write story hooks, choices, captions, and hashtags automatically.
+- **Groq Vision Auto-Captioning**: Integrates `meta-llama/llama-4-scout-17b-16e-instruct` to inspect screenshots and write story hooks, choices, captions, and hashtags automatically.
 - **Auto-Slot Queue Allocation**: Automatically assigns posts to the next available daily time slots (**9:00 AM, 12:00 PM, and 9:00 PM IST**) serial-wise.
 - **Direct Instagram Publishing**: Handles Meta Graph API container creation, processing status polling, and publishing automatically.
 - **Dual Fallback Design**:

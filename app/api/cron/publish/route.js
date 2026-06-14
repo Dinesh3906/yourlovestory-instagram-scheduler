@@ -140,7 +140,7 @@ async function processCron(request) {
       const mediaUrl = `https://graph.facebook.com/${apiVersion}/${instagramAccountId}/media`;
       let fullCaption = `${post.caption}\n\n${post.hashtags}`;
       if (post.song) {
-        fullCaption += `\n\n🎵 Suggested Song: ${post.song}`;
+        fullCaption += `\n\n🎵 Audio: ${post.song}`;
       }
       
       const containerRes = await fetch(mediaUrl, {

@@ -115,7 +115,7 @@ def execute_instagram_phase(post_id, dry_run=False):
     # Combine caption and hashtags for Instagram upload
     full_caption = f"{post['caption']}\n\n{post['hashtags']}"
     if "song" in post.keys() and post["song"]:
-        full_caption += f"\n\n🎵 Suggested Song: {post['song']}"
+        full_caption += f"\n\n🎵 Audio: {post['song']}"
     
     if dry_run:
         logger.info("[DRY RUN] Skipping actual Instagram post upload.")

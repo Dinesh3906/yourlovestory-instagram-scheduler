@@ -457,7 +457,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="form-group">
-                  <label>Suggested Background Song</label>
+                  <label>Background Song</label>
                   <input 
                     type="text" 
                     className="form-control" 
@@ -655,6 +655,11 @@ export default function Dashboard() {
                       <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {post.caption}
                       </p>
+                      {post.song && (
+                        <span style={{ fontSize: '0.75rem', color: 'var(--accent-pink)', marginTop: '0.15rem', display: 'block', fontWeight: 500 }}>
+                          🎵 Audio: {post.song}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}

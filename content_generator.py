@@ -220,7 +220,7 @@ def get_copy_prompt(image_prompt):
         f"===CAPTION===\n"
         f"[Write the caption here]\n"
         f"===SONG===\n"
-        f"[Suggested Song - Artist]\n"
+        f"[Song Title - Artist]\n"
         f"===HASHTAGS===\n"
         f"[Exactly 5 optimized hashtags, space-separated]\n"
         f"===KEYWORDS===\n"

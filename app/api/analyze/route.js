@@ -68,7 +68,7 @@ export async function POST(request) {
                     'Respond strictly in the following JSON format:\n' +
                     '{\n' +
                     '  "caption": "Your generated caption here",\n' +
-                    '  "song": "Suggested Song - Artist",\n' +
+                    '  "song": "Song Title - Artist",\n' +
                     '  "hashtags": "exactly 5 space-separated hashtags here",\n' +
                     '  "keywords": "seo keywords here"\n' +
                     '}'

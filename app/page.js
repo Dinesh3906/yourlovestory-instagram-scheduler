@@ -37,6 +37,12 @@ export default function Dashboard() {
   // Edit existing post modal state
   const [editingPost, setEditingPost] = useState(null);
   
+  // Background song autocomplete states
+  const [reviewSongResults, setReviewSongResults] = useState([]);
+  const [showReviewSongDropdown, setShowReviewSongDropdown] = useState(false);
+  const [editSongResults, setEditSongResults] = useState([]);
+  const [showEditSongDropdown, setShowEditSongDropdown] = useState(false);
+  
   const fileInputRef = useRef(null);
 
   // 1. Fetch Posts and Settings on Mount
@@ -59,7 +65,7 @@ export default function Dashboard() {
       setLoadingPosts(false);
     }
   };
-
+  
   const fetchSettings = async () => {
     try {
       const res = await fetch('/api/settings');
@@ -69,6 +75,45 @@ export default function Dashboard() {
       }
     } catch (err) {
       console.error('Error fetching settings:', err);
+    }
+  };
+  
+  // Handle click outside to close autocomplete dropdowns
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setShowReviewSongDropdown(false);
+      setShowEditSongDropdown(false);
+    };
+    window.addEventListener('click', handleClickOutside);
+    return () => window.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  const searchSongs = async (term, isEdit = false) => {
+    if (!term || term.trim().length < 2) {
+      if (isEdit) {
+        setEditSongResults([]);
+        setShowEditSongDropdown(false);
+      } else {
+        setReviewSongResults([]);
+        setShowReviewSongDropdown(false);
+      }
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/songs?term=${encodeURIComponent(term)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (isEdit) {
+          setEditSongResults(data.results || []);
+          setShowEditSongDropdown(true);
+        } else {
+          setReviewSongResults(data.results || []);
+          setShowReviewSongDropdown(true);
+        }
+      }
+    } catch (err) {
+      console.error('Error searching songs:', err);
     }
   };
 
@@ -456,15 +501,35 @@ export default function Dashboard() {
                   />
                 </div>
 
-                <div className="form-group">
+                <div className="form-group autocomplete-container" onClick={(e) => e.stopPropagation()}>
                   <label>Background Song</label>
                   <input 
                     type="text" 
                     className="form-control" 
                     value={currentEditPost.song}
-                    onChange={(e) => setCurrentEditPost({ ...currentEditPost, song: e.target.value })}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCurrentEditPost({ ...currentEditPost, song: val });
+                      searchSongs(val, false);
+                    }}
                     placeholder="e.g. Sparkle - Radwimps"
                   />
+                  {showReviewSongDropdown && reviewSongResults.length > 0 && (
+                    <div className="autocomplete-dropdown">
+                      {reviewSongResults.map(track => (
+                        <div 
+                          key={track.id} 
+                          className="autocomplete-item" 
+                          onClick={() => {
+                            setCurrentEditPost({ ...currentEditPost, song: track.name });
+                            setShowReviewSongDropdown(false);
+                          }}
+                        >
+                          {track.name}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="form-group">
@@ -801,15 +866,35 @@ export default function Dashboard() {
               />
             </div>
 
-            <div className="form-group">
+            <div className="form-group autocomplete-container" onClick={(e) => e.stopPropagation()}>
               <label>Background Song</label>
               <input 
                 type="text" 
                 className="form-control" 
                 value={editingPost.song || ''}
-                onChange={(e) => setEditingPost({ ...editingPost, song: e.target.value })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setEditingPost({ ...editingPost, song: val });
+                  searchSongs(val, true);
+                }}
                 placeholder="e.g. Sparkle - Radwimps"
               />
+              {showEditSongDropdown && editSongResults.length > 0 && (
+                <div className="autocomplete-dropdown">
+                  {editSongResults.map(track => (
+                    <div 
+                      key={track.id} 
+                      className="autocomplete-item" 
+                      onClick={() => {
+                        setEditingPost({ ...editingPost, song: track.name });
+                        setShowEditSongDropdown(false);
+                      }}
+                    >
+                      {track.name}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="form-group">

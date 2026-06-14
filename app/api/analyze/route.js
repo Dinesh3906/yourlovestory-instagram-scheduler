@@ -60,13 +60,15 @@ export async function POST(request) {
           content: [
             {
               type: 'text',
-              text: 'Analyze this image and generate: \n' +
-                    '1. An attention-grabbing hook and emotional, highly-converting Instagram caption for the game "Your Love Story".\n' +
-                    '2. Exactly 5 optimized, space-separated hashtags (e.g. "#YourLoveStory #AnimeRomance ...").\n' +
-                    '3. SEO keywords separated by commas.\n\n' +
+              text: 'Analyze this image and generate:\n' +
+                    '1. An extremely viral, high-engagement Instagram caption for the game "Your Love Story". It MUST start with a shocking or high-emotion hook (e.g. a cliffhanger, dilemma, or character drama like "I thought he loved me... until I saw the text.") and end with an interactive question/choice that drives comments (e.g., "Would you confront him or stay silent? A or B?").\n' +
+                    '2. A matching trending background song from the internet suitable for this anime romance scene, in the format "Song Title - Artist" (e.g., "Sparkle - Radwimps" or "Lover - Taylor Swift").\n' +
+                    '3. Exactly 5 highly optimized, space-separated hashtags (e.g. "#YourLoveStory #AnimeRomance ...").\n' +
+                    '4. SEO keywords separated by commas.\n\n' +
                     'Respond strictly in the following JSON format:\n' +
                     '{\n' +
                     '  "caption": "Your generated caption here",\n' +
+                    '  "song": "Suggested Song - Artist",\n' +
                     '  "hashtags": "exactly 5 space-separated hashtags here",\n' +
                     '  "keywords": "seo keywords here"\n' +
                     '}'
@@ -106,11 +108,17 @@ export async function POST(request) {
     // Parse the JSON returned by the model
     try {
       const parsedData = JSON.parse(resultText);
+      // Append the fixed CTA text
+      if (parsedData.caption) {
+        parsedData.caption = parsedData.caption.trim() + "\n\n🔗 The link is in bio!";
+      }
       return NextResponse.json(parsedData);
     } catch (parseError) {
       console.error('[Analyze API] Failed to parse JSON from response content:', resultText);
+      const fallbackCaption = resultText.trim() + "\n\n🔗 The link is in bio!";
       return NextResponse.json({ 
-        caption: resultText,
+        caption: fallbackCaption,
+        song: 'Sparkle - Radwimps',
         hashtags: '#YourLoveStory #AnimeRomance #VisualNovel #OtomeGame #MobileGaming',
         keywords: 'anime love story, romance game, visual novel, interactive choices'
       });

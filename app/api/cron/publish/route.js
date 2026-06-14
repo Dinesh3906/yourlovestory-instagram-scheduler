@@ -138,7 +138,10 @@ async function processCron(request) {
       // 6. Meta API - Step 1: Create Media Container
       console.log('[Cron Publish] Step 1: Creating media container...');
       const mediaUrl = `https://graph.facebook.com/${apiVersion}/${instagramAccountId}/media`;
-      const fullCaption = `${post.caption}\n\n${post.hashtags}`;
+      let fullCaption = `${post.caption}\n\n${post.hashtags}`;
+      if (post.song) {
+        fullCaption += `\n\n🎵 Suggested Song: ${post.song}`;
+      }
       
       const containerRes = await fetch(mediaUrl, {
         method: 'POST',

@@ -172,6 +172,7 @@ export default function Dashboard() {
       setCurrentEditPost({
         image_url: imageUrl,
         caption: analysisData.caption,
+        song: analysisData.song || '',
         hashtags: analysisData.hashtags,
         keywords: analysisData.keywords,
         scheduled_at: nextSlot
@@ -218,6 +219,7 @@ export default function Dashboard() {
           caption: currentEditPost.caption,
           hashtags: currentEditPost.hashtags,
           keywords: currentEditPost.keywords,
+          song: currentEditPost.song,
           scheduledAt: new Date(currentEditPost.scheduled_at).toISOString()
         })
       });
@@ -250,6 +252,7 @@ export default function Dashboard() {
           caption: editingPost.caption,
           hashtags: editingPost.hashtags,
           keywords: editingPost.keywords,
+          song: editingPost.song,
           scheduled_at: new Date(editingPost.scheduled_at).toISOString()
         })
       });
@@ -454,6 +457,17 @@ export default function Dashboard() {
                 </div>
 
                 <div className="form-group">
+                  <label>Suggested Background Song</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={currentEditPost.song}
+                    onChange={(e) => setCurrentEditPost({ ...currentEditPost, song: e.target.value })}
+                    placeholder="e.g. Sparkle - Radwimps"
+                  />
+                </div>
+
+                <div className="form-group">
                   <label>Instagram Hashtags (Exactly 5)</label>
                   <input 
                     type="text" 
@@ -551,6 +565,12 @@ export default function Dashboard() {
                       </div>
                       
                       <p className="queue-item-caption">{post.caption}</p>
+                      
+                      {post.song && (
+                        <div style={{ color: 'var(--accent-pink)', fontSize: '0.85rem', marginTop: '0.35rem', marginBottom: '0.35rem', display: 'flex', gap: '0.25rem', alignItems: 'center', fontWeight: 500 }}>
+                          🎵 Audio: {post.song}
+                        </div>
+                      )}
                       
                       <span className="queue-item-tags">{post.hashtags}</span>
 
@@ -773,6 +793,17 @@ export default function Dashboard() {
                 className="form-control" 
                 value={editingPost.caption}
                 onChange={(e) => setEditingPost({ ...editingPost, caption: e.target.value })}
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Background Song</label>
+              <input 
+                type="text" 
+                className="form-control" 
+                value={editingPost.song || ''}
+                onChange={(e) => setEditingPost({ ...editingPost, song: e.target.value })}
+                placeholder="e.g. Sparkle - Radwimps"
               />
             </div>
 

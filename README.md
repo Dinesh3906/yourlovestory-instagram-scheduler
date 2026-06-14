@@ -63,7 +63,7 @@ Vercel Hobby (free) accounts limit Cron Jobs to run **once per day**. Because th
 ### Method A: Use a Free External Scheduler (Recommended)
 1. Go to [cron-job.org](https://cron-job.org/) (a 100% free cron trigger service).
 2. Create a new cron job pointing to your Vercel deployment's publish endpoint:
-   `https://yourlovestory-instagram-scheduler.vercel.app/api/cron/publish`
+   `https://yourlovestory-insta-scheduler.vercel.app/api/cron/publish`
 3. Schedule it to run at **12:00 PM** and **9:00 PM IST** (Vercel Cron already covers the **9:00 AM IST** slot automatically).
 
 ### Method B: Update Local Windows Task Scheduler

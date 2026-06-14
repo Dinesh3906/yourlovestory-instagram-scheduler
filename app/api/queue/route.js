@@ -13,7 +13,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { imageUrl, caption, hashtags, keywords, scheduledAt } = await request.json();
+    const { imageUrl, caption, hashtags, keywords, song, scheduledAt } = await request.json();
 
     if (!imageUrl || !scheduledAt) {
       return NextResponse.json({ error: 'Image URL and Scheduled At date are required' }, { status: 400 });
@@ -24,6 +24,7 @@ export async function POST(request) {
       caption,
       hashtags,
       keywords,
+      song,
       scheduled_at: scheduledAt
     });
 

@@ -15,7 +15,7 @@ Write-Host "============================================================" -Foreg
 Write-Host ""
 
 # Default parameters (Modify if needed or prompt)
-$defaultVercelUrl = "https://yourlovestory-instagram-scheduler.vercel.app"
+$defaultVercelUrl = "https://yourlovestory-insta-scheduler.vercel.app"
 $vercelUrl = Read-Host "Enter your Vercel deployment URL [Default: $defaultVercelUrl]"
 if (-not $vercelUrl) {
     $vercelUrl = $defaultVercelUrl

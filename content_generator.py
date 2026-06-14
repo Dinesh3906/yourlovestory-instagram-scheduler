@@ -159,19 +159,23 @@ def generate_content(post_id, image_prompt):
     # 4. Parse the generated text
     import re
     caption = ""
+    song = ""
     hashtags = ""
     keywords = ""
     
     try:
-        caption_match = re.search(r"===CAPTION===\n?(.*?)(?===HASHTAGS===|$)", response_text, re.DOTALL | re.IGNORECASE)
-        hashtags_match = re.search(r"===HASHTAGS===\n?(.*?)(?===KEYWORDS===|$)", response_text, re.DOTALL | re.IGNORECASE)
+        caption_match = re.search(r"===CAPTION===\n?(.*?)(?====SONG===|===HASHTAGS===|$)", response_text, re.DOTALL | re.IGNORECASE)
+        song_match = re.search(r"===SONG===\n?(.*?)(?====HASHTAGS===|$)", response_text, re.DOTALL | re.IGNORECASE)
+        hashtags_match = re.search(r"===HASHTAGS===\n?(.*?)(?====KEYWORDS===|$)", response_text, re.DOTALL | re.IGNORECASE)
         keywords_match = re.search(r"===KEYWORDS===\n?(.*?)$", response_text, re.DOTALL | re.IGNORECASE)
         
         caption = caption_match.group(1).strip() if caption_match else ""
+        song = song_match.group(1).strip() if song_match else ""
         hashtags = hashtags_match.group(1).strip() if hashtags_match else ""
         keywords = keywords_match.group(1).strip() if keywords_match else ""
         
         caption = re.sub(r"^\[|\]$", "", caption).strip()
+        song = re.sub(r"^\[|\]$", "", song).strip()
         hashtags = re.sub(r"^\[|\]$", "", hashtags).strip()
         keywords = re.sub(r"^\[|\]$", "", keywords).strip()
     except Exception as parse_err:
@@ -181,29 +185,42 @@ def generate_content(post_id, image_prompt):
     if not caption:
         caption = response_text
         
+    # Programmatically append fixed "The link is in bio" text to the caption
+    if caption:
+        caption = caption.strip() + "\n\n🔗 The link is in bio!"
+        
     # Save text file locally
     caption_file = config.CAPTIONS_DIR / f"post_{post_id}_caption.txt"
     with open(caption_file, "w", encoding="utf-8") as f:
-        f.write(f"Caption:\n{caption}\n\nHashtags:\n{hashtags}\n\nKeywords:\n{keywords}")
+        f.write(f"Caption:\n{caption}\n\nSong:\n{song}\n\nHashtags:\n{hashtags}\n\nKeywords:\n{keywords}")
     print("[Content Generator] Caption successfully saved to disk.")
     
     return {
         "image_url": image_url,
         "image_path": str(local_image_path.resolve()),
         "caption": caption,
+        "song": song,
         "hashtags": hashtags,
         "keywords": keywords
     }
 
 def get_copy_prompt(image_prompt):
     return (
-        f"Generate a high-converting, viral Instagram caption, exactly 5 optimized hashtags, "
-        f"and SEO keywords for an image described as: '{image_prompt}'.\n"
+        f"Create an extremely viral, high-engagement Instagram caption, background song recommendation, "
+        f"exactly 5 optimized hashtags, and SEO keywords for an image described as: '{image_prompt}'.\n"
         f"The niche is {config.NICHE} and the brand is '{config.BRAND_NAME}'.\n"
         f"Target audience: {config.TARGET_AUDIENCE}.\n\n"
+        f"Requirements:\n"
+        f"1. CAPTION: Must start with a shocking or high-emotion hook (cliffhanger, question, drama) to capture attention, "
+        f"and end with an interactive question or choice (e.g. 'A or B?') to drive comments.\n"
+        f"2. SONG: Suggest a perfect, trending background song/audio from the internet that fits this scene's mood (format: 'Song Title - Artist').\n"
+        f"3. HASHTAGS: Exactly 5 space-separated, optimized hashtags.\n"
+        f"4. KEYWORDS: SEO keywords separated by commas.\n\n"
         f"Format your response EXACTLY as follows:\n"
         f"===CAPTION===\n"
-        f"[Write the caption here, starting with an attention-grabbing hook and ending with a clear Call To Action]\n"
+        f"[Write the caption here]\n"
+        f"===SONG===\n"
+        f"[Suggested Song - Artist]\n"
         f"===HASHTAGS===\n"
         f"[Exactly 5 optimized hashtags, space-separated]\n"
         f"===KEYWORDS===\n"
@@ -215,6 +232,8 @@ def get_fallback_static_caption(image_prompt):
         "===CAPTION===\n"
         "Every choice you make writes a new memory... 💖\n"
         "Can you handle the drama and decide your own fate? Play the routes now! 🎮✨\n\n"
+        "===SONG===\n"
+        "Sparkle - Radwimps\n"
         "===HASHTAGS===\n"
         "#YourLoveStory #AnimeRomance #ChoiceGame #VisualNovel #MobileGaming\n\n"
         "===KEYWORDS===\n"

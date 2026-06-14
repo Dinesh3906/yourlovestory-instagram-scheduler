@@ -16,6 +16,7 @@ def init_db():
             caption TEXT,
             hashtags TEXT,
             keywords TEXT,
+            song TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             posted_at TIMESTAMP,
             status TEXT DEFAULT 'PENDING',
@@ -24,6 +25,10 @@ def init_db():
     ''')
     try:
         cursor.execute("ALTER TABLE posts ADD COLUMN image_url TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE posts ADD COLUMN song TEXT")
     except sqlite3.OperationalError:
         pass
     conn.commit()
@@ -79,15 +84,15 @@ def get_next_unposted_generated_post():
     conn.close()
     return dict(row) if row else None
 
-def update_post_generation(post_id, image_path, caption, hashtags, keywords, image_url=None):
+def update_post_generation(post_id, image_path, caption, hashtags, keywords, image_url=None, song=None):
     """Updates the post details once ChatGPT generation finishes successfully."""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute('''
         UPDATE posts
-        SET image_path = ?, image_url = ?, caption = ?, hashtags = ?, keywords = ?, status = 'GENERATED', error_message = NULL
+        SET image_path = ?, image_url = ?, caption = ?, hashtags = ?, keywords = ?, song = ?, status = 'GENERATED', error_message = NULL
         WHERE id = ?
-    ''', (image_path, image_url, caption, hashtags, keywords, post_id))
+    ''', (image_path, image_url, caption, hashtags, keywords, song, post_id))
     conn.commit()
     conn.close()
 
